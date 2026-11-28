@@ -7,13 +7,16 @@ import {
   sideQuestGroups,
   type JourneyRepository,
 } from "../data/journey";
+import { thaiResearchJourney, thaiSideQuestGroups } from "../data/journeyTh";
+import { localePath, translated, useLocale } from "../i18n/locale";
 
 const catalogSlugs = new Set(projects.map((project) => project.slug));
 
 function RepositoryLink({ repository }: { repository: JourneyRepository }) {
+  const locale = useLocale();
   if (catalogSlugs.has(repository.slug)) {
     return (
-      <Link to={`/repositories/${repository.slug}`}>
+      <Link to={localePath(`/repositories/${repository.slug}`, locale)}>
         {repository.title} <ArrowRight size={14} aria-hidden="true" />
       </Link>
     );
@@ -27,30 +30,35 @@ function RepositoryLink({ repository }: { repository: JourneyRepository }) {
 }
 
 export function JourneyPage() {
+  const locale = useLocale();
+  const journey = locale === "th" ? thaiResearchJourney : researchJourney;
+  const groups = locale === "th" ? thaiSideQuestGroups : sideQuestGroups;
   return (
     <ProfileLayout>
       <div className="journey-page">
         <header className="journey-intro">
-          <p className="eyebrow">THE QUESTIONS BEHIND THE WORK</p>
-          <h1>What changed my mind about learning.</h1>
+          <p className="eyebrow">{translated("THE QUESTIONS BEHIND THE WORK", "คำถามเบื้องหลังงาน", locale)}</p>
+          <h1>{translated("What changed my mind about learning.", "อะไรเปลี่ยนความคิดของผมเรื่องการเรียนรู้", locale)}</h1>
           <p>
-            I began by asking how numerical weights could hold intelligence.
-            Building and testing across mathematics, hardware, and models kept
-            changing my answer. The other things I built have their own reasons to exist.
+            {translated(
+              "I began by asking how numerical weights could hold intelligence. Building and testing across mathematics, hardware, and models kept changing my answer. The other things I built have their own reasons to exist.",
+              "ผมเริ่มจากคำถามว่าค่าน้ำหนักที่เป็นตัวเลขเก็บพฤติกรรมที่เรียกว่าความฉลาดได้อย่างไร การสร้างและทดสอบผ่านคณิตศาสตร์ ฮาร์ดแวร์ และโมเดลเปลี่ยนคำตอบของผมเรื่อยมา ส่วนงานสายอื่นก็มีเหตุผลและเส้นทางของตัวเอง",
+              locale,
+            )}
           </p>
         </header>
 
-        <nav className="overview-deeper journey-shortcuts" aria-label="Journey sections">
+        <nav className="overview-deeper journey-shortcuts" aria-label={translated("Journey sections", "ส่วนต่างๆ ของเส้นทาง", locale)}>
           <div className="overview-deeper-grid">
             <a className="overview-deeper-card" href="#research-journey">
-              <span>THE CONNECTED THREAD</span>
-              <strong>Research journey <ArrowRight size={17} aria-hidden="true" /></strong>
-              <p>Follow the questions and results that changed my direction.</p>
+              <span>{translated("THE CONNECTED THREAD", "เส้นเรื่องที่ต่อกัน", locale)}</span>
+              <strong>{translated("Research journey", "เส้นทางวิจัย", locale)} <ArrowRight size={17} aria-hidden="true" /></strong>
+              <p>{translated("Follow the questions and results that changed my direction.", "ตามคำถามและผลทดลองที่เปลี่ยนทิศทางของผม", locale)}</p>
             </a>
             <a className="overview-deeper-card" href="#side-quest-journey">
-              <span>THE OTHER THINGS I BUILT</span>
-              <strong>Other projects <ArrowRight size={17} aria-hidden="true" /></strong>
-              <p>Explore products, tools, games, and experiments built for their own reasons.</p>
+              <span>{translated("THE OTHER THINGS I BUILT", "งานที่มีเส้นทางของตัวเอง", locale)}</span>
+              <strong>{translated("Other projects", "โปรเจกต์สายอื่น", locale)} <ArrowRight size={17} aria-hidden="true" /></strong>
+              <p>{translated("Explore products, tools, games, and experiments built for their own reasons.", "สำรวจผลิตภัณฑ์ เครื่องมือ เกม และงานทดลองที่มีโจทย์ของตัวเอง", locale)}</p>
             </a>
           </div>
         </nav>
@@ -58,18 +66,21 @@ export function JourneyPage() {
         <section className="journey-section" id="research-journey" aria-labelledby="research-heading">
           <div className="journey-section-heading">
             <div>
-              <p className="eyebrow">01 / THE CONNECTED THREAD</p>
-              <h2 id="research-heading">Research journey</h2>
+              <p className="eyebrow">01 / {translated("THE CONNECTED THREAD", "เส้นเรื่องที่ต่อกัน", locale)}</p>
+              <h2 id="research-heading">{translated("Research journey", "เส้นทางวิจัย", locale)}</h2>
               <p>
-                From deriving a single weight by hand to testing how an agent
-                might learn the rules of an unseen world from limited experience.
+                {translated(
+                  "From deriving a single weight by hand to testing how an agent might learn the rules of an unseen world from limited experience.",
+                  "จากการไล่อนุพันธ์ของค่าน้ำหนักทีละตัว สู่การทดสอบว่าเอเจนต์จะเรียนรู้กฎของโลกที่ไม่เคยเห็นจากประสบการณ์จำกัดได้อย่างไร",
+                  locale,
+                )}
               </p>
             </div>
-            <span className="journey-count">6 chapters · 7 repositories</span>
+            <span className="journey-count">{translated("6 chapters · 7 repositories", "6 บท · 7 โปรเจกต์", locale)}</span>
           </div>
 
           <div className="journey-steps">
-            {researchJourney.map((step) => (
+            {journey.map((step) => (
               <article className="journey-step" key={step.number}>
                 <span className="journey-marker" aria-hidden="true" />
                 <div className="journey-step-body">
@@ -87,13 +98,13 @@ export function JourneyPage() {
             ))}
           </div>
           <aside className="journey-now">
-            <span className="journey-now-label">WHERE I AM NOW</span>
+            <span className="journey-now-label">{translated("WHERE I AM NOW", "คำถามที่กำลังทำ", locale)}</span>
             <p>
-              The causal-world project now defines worlds, interventions, an
-              exact inference oracle, and action-selection baselines. The next
-              question is whether an agent can learn a reusable policy for
-              discovering new worlds. What it could pass to another agent
-              remains open.
+              {translated(
+                "The causal-world project now defines worlds, interventions, an exact inference oracle, and action-selection baselines. The next question is whether an agent can learn a reusable policy for discovering new worlds. What it could pass to another agent remains open.",
+                "งาน Causal World ตอนนี้กำหนดโลกจำลอง วิธีเข้าไปเปลี่ยนตัวแปร วิธีอนุมานที่ให้คำตอบแน่นอน และวิธีเลือกการกระทำสำหรับเปรียบเทียบแล้ว คำถามถัดไปคือเอเจนต์จะเรียนรู้วิธีสำรวจโลกใหม่ที่นำกลับไปใช้ซ้ำได้ไหม และควรส่งต่อสิ่งใดให้อีกเอเจนต์ยังต้องทดลองต่อ",
+                locale,
+              )}
             </p>
           </aside>
         </section>
@@ -101,18 +112,20 @@ export function JourneyPage() {
         <section className="journey-section journey-side-section" id="side-quest-journey" aria-labelledby="side-heading">
           <div className="journey-section-heading">
             <div>
-              <p className="eyebrow">02 / THE OTHER THINGS I BUILT</p>
-              <h2 id="side-heading">Other projects</h2>
+              <p className="eyebrow">02 / {translated("THE OTHER THINGS I BUILT", "งานที่มีเส้นทางของตัวเอง", locale)}</p>
+              <h2 id="side-heading">{translated("Other projects", "โปรเจกต์สายอื่น", locale)}</h2>
               <p>
-                Products, tools, games, and experiments I built to understand
-                a mechanism, solve a practical problem, or finish an idea.
-                The groups below are for browsing rather than a second timeline.
+                {translated(
+                  "Products, tools, games, and experiments I built to understand a mechanism, solve a practical problem, or finish an idea. The groups below are for browsing rather than a second timeline.",
+                  "ผลิตภัณฑ์ เครื่องมือ เกม และงานทดลองที่ผมสร้างเพื่อเข้าใจกลไก แก้ปัญหาจริง หรือทำไอเดียให้สำเร็จ การจัดกลุ่มด้านล่างช่วยให้เลือกอ่าน ไม่ได้บอกว่างานเหล่านี้เกิดตามลำดับเดียวกัน",
+                  locale,
+                )}
               </p>
             </div>
-            <span className="journey-count">21 repositories</span>
+            <span className="journey-count">{translated("21 repositories", "21 โปรเจกต์", locale)}</span>
           </div>
 
-          {sideQuestGroups.map((group) => (
+          {groups.map((group) => (
             <div className="journey-side-group" key={group.title}>
               <div className="journey-side-group-heading">
                 <h3>{group.title}</h3>

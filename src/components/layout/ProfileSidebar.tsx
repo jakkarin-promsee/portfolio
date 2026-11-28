@@ -1,7 +1,9 @@
 import { Facebook, Github, Linkedin, Mail } from "lucide-react";
 import { profile } from "../../data/profile";
+import { translated, useLocale } from "../../i18n/locale";
 
 export function ProfileSidebar() {
+  const locale = useLocale();
   return (
     <aside className="profile-sidebar">
       <div className="identity">
@@ -11,9 +13,9 @@ export function ProfileSidebar() {
           <p>{profile.handle}</p>
         </div>
       </div>
-      <p className="profile-bio">{profile.bio}</p>
+      <p className="profile-bio">{translated(profile.bio, "นักศึกษาวิศวกรรมคอมพิวเตอร์ที่ มจธ. ผมศึกษาว่าเอเจนต์จะเรียนรู้กฎของโลกที่ไม่คุ้นเคยจากประสบการณ์จำกัดได้อย่างไร ผ่านแบบจำลองทางคณิตศาสตร์ การอนุมานที่ตรวจสอบได้อย่างแม่นยำ และการทดลองที่ตรวจสอบซ้ำได้", locale)}</p>
       <a className="profile-button" href={`mailto:${profile.email}`}>
-        Contact me
+        {translated("Contact me", "ติดต่อผม", locale)}
       </a>
       <div className="profile-meta">
         <p>
@@ -42,9 +44,9 @@ export function ProfileSidebar() {
         </p>
       </div>
       <div className="sidebar-rule" />
-      <div className="sidebar-heading">Focus areas</div>
+      <div className="sidebar-heading">{translated("Focus areas", "เรื่องที่กำลังศึกษา", locale)}</div>
       <div className="focus-tags">
-        {profile.focusAreas.map((area) => <span key={area}>{area}</span>)}
+        {profile.focusAreas.map((area, index) => <span key={area}>{locale === "th" ? ["การเรียนรู้เหตุและผล", "การอนุมานอย่างแม่นยำ", "วิธีเรียนรู้จากการลงมือทำ", "การถ่ายโอนความรู้"][index] : area}</span>)}
       </div>
     </aside>
   );

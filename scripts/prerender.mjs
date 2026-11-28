@@ -18,8 +18,8 @@ function escapeHtml(value) {
 for (const route of prerenderRoutes) {
   const { html, title, description } = await renderPage(route);
   if (!html || html.includes("Loading repository") ||
-      (route.startsWith("/repositories/") &&
-        (!html.includes("repository-overview-lead") || !html.includes("<strong>README.md</strong>") ||
+      (/^\/(?:th\/)?repositories\//.test(route) &&
+        (!html.includes("repository-overview-lead") || !/<strong>README(?:\.th)?\.md<\/strong>/.test(html) ||
           html.includes("README.md is not available") || html.includes("OVERVIEW.md is not available")))) {
     throw new Error(`Incomplete HTML for ${route}`);
   }
@@ -27,6 +27,7 @@ for (const route of prerenderRoutes) {
     .replace('<div id="root"></div>', () => `<div id="root">${html}</div>`)
     .replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(title)}</title>`)
     .replace(/<meta name="description" content="[^"]*"\s*\/>/, `<meta name="description" content="${escapeHtml(description)}" />`);
+  const localizedPage = page.replace('<html lang="en">', `<html lang="${route.startsWith("/th/") ? "th" : "en"}">`);
   if (page === template || !page.includes(`<div id="root">${html}`)) {
     throw new Error(`Could not insert HTML for ${route}`);
   }
@@ -34,7 +35,7 @@ for (const route of prerenderRoutes) {
     ? path.join(dist, "index.html")
     : path.join(dist, route.slice(1), "index.html");
   await mkdir(path.dirname(destination), { recursive: true });
-  await writeFile(destination, page);
+  await writeFile(destination, localizedPage);
 }
 
 console.log(`Pre-rendered ${prerenderRoutes.length} pages to dist/`);

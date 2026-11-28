@@ -5,6 +5,8 @@ import { ProfileLayout } from "../components/layout/ProfileLayout";
 import { RepoRow } from "../components/projects/RepoRow";
 import { projects } from "../data/projects";
 import { githubRepositoryAbout } from "../data/githubRepositoryAbout";
+import { categoryLabel, translated, useLocale } from "../i18n/locale";
+import { thaiRepositoryCopy } from "../i18n/repositoryTh";
 
 const categories = [
   {
@@ -38,6 +40,7 @@ const categories = [
 ] as const;
 
 export function RepositoriesPage() {
+  const locale = useLocale();
   const location = useLocation();
   const initial = new URLSearchParams(location.search).get("q") ?? "";
   const [query, setQuery] = useState(initial);
@@ -58,6 +61,7 @@ export function RepositoriesPage() {
         p.title,
         p.slug,
         p.description,
+        thaiRepositoryCopy[p.slug]?.description ?? "",
         githubAbout.description,
         ...githubAbout.topics,
       ].join(" ")).includes(q);
@@ -80,54 +84,54 @@ export function RepositoriesPage() {
           <label className="repo-filter">
             <Search size={16} />
             <input
-              aria-label="Find a repository"
-              placeholder="Find a repository..."
+              aria-label={translated("Find a repository", "ค้นหาโปรเจกต์", locale)}
+              placeholder={translated("Find a repository...", "ค้นหาโปรเจกต์...", locale)}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
           </label>
           <label className="select-wrap">
-            <span>Category:</span>
+            <span>{translated("Category:", "หมวด:", locale)}</span>
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              aria-label="Filter by category"
+              aria-label={translated("Filter by category", "กรองตามหมวด", locale)}
             >
               {["All", ...categories.map(({ name }) => name)].map(
                 (x) => (
-                  <option key={x}>{x}</option>
+                  <option key={x} value={x}>{x === "All" ? translated("All", "ทั้งหมด", locale) : categoryLabel(x, locale)}</option>
                 ),
               )}
             </select>
             <ChevronDown size={14} />
           </label>
           <label className="select-wrap">
-            <span>Sort:</span>
+            <span>{translated("Sort:", "เรียงตาม:", locale)}</span>
             <select
               value={sort}
               onChange={(e) => setSort(e.target.value)}
-              aria-label="Sort repositories"
+              aria-label={translated("Sort repositories", "เรียงโปรเจกต์", locale)}
             >
               {["Name", "Newest snapshot", "Oldest snapshot"].map((x) => (
-                <option key={x}>{x}</option>
+                <option key={x} value={x}>{x === "Name" ? translated("Name", "ชื่อ", locale) : x === "Newest snapshot" ? translated(x, "ข้อมูลต้นฉบับใหม่สุด", locale) : translated(x, "ข้อมูลต้นฉบับเก่าสุด", locale)}</option>
               ))}
             </select>
             <ChevronDown size={14} />
           </label>
-          <div className="view-switch" aria-label="Repository view">
+          <div className="view-switch" aria-label={translated("Repository view", "รูปแบบรายการโปรเจกต์", locale)}>
             <button
               type="button"
               className={view === "List" ? "selected" : ""}
               onClick={() => setView("List")}
             >
-              List
+              {translated("List", "รายการ", locale)}
             </button>
             <button
               type="button"
               className={view === "Category" ? "selected" : ""}
               onClick={() => setView("Category")}
             >
-              By category
+              {translated("By category", "ตามหมวด", locale)}
             </button>
           </div>
         </div>
@@ -146,11 +150,19 @@ export function RepositoriesPage() {
                   <details className="repo-group" key={group}>
                     <summary className="repo-group-heading">
                       <span className="repo-group-copy">
-                        <h2>{group}</h2>
-                        <span className="repo-group-description">{description}</span>
+                        <h2>{categoryLabel(group, locale)}</h2>
+                        <span className="repo-group-description">{locale === "th" ? {
+                          Research: "การทดลองด้านการเรียนรู้ การรับรู้ และการคำนวณที่ได้แรงบันดาลใจจากชีววิทยา",
+                          Hardware: "งานออกแบบดิจิทัลและระบบที่ทำงานใกล้ระดับวงจร",
+                          "Full stack": "เว็บแอปที่เชื่อมทุกชั้นของระบบเพื่อการเรียนรู้และการใช้งานจริง",
+                          Systems: "เครื่องมือสำหรับนักพัฒนา ระบบอัตโนมัติ และการจัดการความรู้",
+                          Applications: "แอปและเว็บไซต์ที่สร้างขึ้นเพื่อตอบโจทย์เฉพาะ",
+                          Games: "เกมที่เล่นได้และการทดลองออกแบบพฤติกรรมในเกม",
+                          Design: "ข้อเสนอด้านการออกแบบกายภาพและงานศึกษาที่รองรับ",
+                        }[group] : description}</span>
                       </span>
                       <span className="repo-group-controls">
-                        <span>{matches.length} {matches.length === 1 ? "repository" : "repositories"}</span>
+                        <span>{matches.length} {translated(matches.length === 1 ? "repository" : "repositories", "โปรเจกต์", locale)}</span>
                         <ChevronDown size={16} aria-hidden="true" />
                       </span>
                     </summary>
@@ -166,15 +178,15 @@ export function RepositoriesPage() {
           ) : (
             <div className="empty-state">
               <Search size={24} />
-              <h2>No repositories found</h2>
-              <p>Try another search or category.</p>
+              <h2>{translated("No repositories found", "ไม่พบโปรเจกต์", locale)}</h2>
+              <p>{translated("Try another search or category.", "ลองเปลี่ยนคำค้นหาหรือหมวด", locale)}</p>
               <button
                 onClick={() => {
                   setQuery("");
                   setCategory("All");
                 }}
               >
-                Clear filters
+                {translated("Clear filters", "ล้างตัวกรอง", locale)}
               </button>
             </div>
           )}

@@ -1,10 +1,13 @@
 import { BookOpen, ExternalLink } from "lucide-react";
+import type { ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import type { Project } from "../../data/projects";
 import { repositoryOverviewMedia, type OverviewMedia } from "../../data/repositoryOverviewMedia";
+import { localePath, translated, useLocale } from "../../i18n/locale";
+import { thaiRepositoryCopy } from "../../i18n/repositoryTh";
 
-const overviewFiles = import.meta.glob("../../content/repository-overviews/*/OVERVIEW.md", {
+const overviewFiles = import.meta.glob("../../content/repository-overviews/*/OVERVIEW*.md", {
   query: "?raw",
   import: "default",
   eager: true,
@@ -32,28 +35,30 @@ function YouTubeVideo({ media }: { media: Extract<OverviewMedia, { kind: "youtub
   );
 }
 
-function MediaFigure({ project, media }: { project: Project; media: OverviewMedia }) {
+function MediaFigure({ project, media, index }: { project: Project; media: OverviewMedia; index: number }) {
+  const locale = useLocale();
+  const translation = locale === "th" ? thaiRepositoryCopy[project.slug]?.media[index] : undefined;
   return (
     <figure className={`repository-overview-figure repository-overview-figure-${media.kind}`}>
       {media.kind === "image" ? (
-        <a href={media.src} target="_blank" rel="noopener noreferrer" aria-label={`Open full-size image: ${media.alt}`}>
-          <img src={media.src} alt={media.alt} loading="lazy" />
+        <a href={media.src} target="_blank" rel="noopener noreferrer" aria-label={translated(`Open full-size image: ${media.alt}`, `เปิดภาพขนาดเต็ม: ${translation?.alt ?? media.alt}`, locale)}>
+          <img src={media.src} alt={translation?.alt ?? media.alt} loading="lazy" />
         </a>
       ) : media.kind === "video" ? (
         <div className="repository-overview-video-frame">
-          <video src={media.src} poster={media.poster} controls preload="none" playsInline aria-label="ChronoForge FPGA showcase">
-            <a href={media.fallbackUrl}>Watch the ChronoForge showcase</a>
+          <video src={media.src} poster={media.poster} controls preload="none" playsInline aria-label={translated("ChronoForge FPGA showcase", "วิดีโอ ChronoForge บน FPGA", locale)}>
+            <a href={media.fallbackUrl}>{translated("Watch the ChronoForge showcase", "ชมวิดีโอ ChronoForge", locale)}</a>
           </video>
         </div>
       ) : (
         <YouTubeVideo media={media} />
       )}
       <figcaption>
-        <span>{media.caption}</span>
+        <span>{translation?.caption ?? media.caption}</span>
         {media.kind === "youtube" ? (
-          <a href={media.fallbackUrl} target="_blank" rel="noopener noreferrer">Watch on YouTube <ExternalLink size={12} aria-hidden="true" /></a>
+          <a href={media.fallbackUrl} target="_blank" rel="noopener noreferrer">{translated("Watch on YouTube", "ชมบน YouTube", locale)} <ExternalLink size={12} aria-hidden="true" /></a>
         ) : (
-          <a href={sourceUrl(project, media.sourcePath)} target="_blank" rel="noopener noreferrer">{media.sourceLabel ?? "View source"} <ExternalLink size={12} aria-hidden="true" /></a>
+          <a href={sourceUrl(project, media.sourcePath)} target="_blank" rel="noopener noreferrer">{media.sourceLabel ?? translated("View source", "ดูต้นฉบับ", locale)} <ExternalLink size={12} aria-hidden="true" /></a>
         )}
       </figcaption>
     </figure>
@@ -61,10 +66,17 @@ function MediaFigure({ project, media }: { project: Project; media: OverviewMedi
 }
 
 export function RepositoryOverview({ project }: { project: Project }) {
+  const locale = useLocale();
   const overviewFile = `../../content/${project.overviewPath}`;
-  const content = overviewFiles[overviewFile];
+  const thaiFile = overviewFile.replace(/OVERVIEW\.md$/, "OVERVIEW.th.md");
+  const content = locale === "th" ? overviewFiles[thaiFile] ?? overviewFiles[overviewFile] : overviewFiles[overviewFile];
   const [beforeMedia, afterMedia] = (content ?? "").split(mediaMarker);
   const media = repositoryOverviewMedia[project.slug] ?? [];
+  const markdownComponents = {
+    a: ({ href, children }: { href?: string; children?: ReactNode }) => (
+      <a href={href?.startsWith("/") ? localePath(href, locale) : href}>{children}</a>
+    ),
+  };
 
   return (
     <section className="readme-box detail-readme repository-overview" id="overview">
@@ -73,17 +85,18 @@ export function RepositoryOverview({ project }: { project: Project }) {
         <strong>OVERVIEW.md</strong>
       </div>
       <div className="markdown-body repository-overview-body">
+        {locale === "th" && !overviewFiles[thaiFile] && <p className="readme-translation-note">เนื้อหาโปรเจกต์นี้ยังเป็นภาษาอังกฤษ ฉบับไทยกำลังจัดทำ</p>}
         {!content ? (
           <p>OVERVIEW.md is not available for this project yet.</p>
         ) : (
           <>
-            <div className="repository-overview-lead"><ReactMarkdown remarkPlugins={[remarkGfm]}>{beforeMedia}</ReactMarkdown></div>
+            <div className="repository-overview-lead"><ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>{beforeMedia}</ReactMarkdown></div>
             {media.length > 0 && (
               <div className={`repository-overview-media${media.length > 1 ? " repository-overview-media-grid" : ""}`}>
-                {media.map((item) => <MediaFigure key={item.kind === "youtube" ? item.videoId : item.src} project={project} media={item} />)}
+                {media.map((item, index) => <MediaFigure key={item.kind === "youtube" ? item.videoId : item.src} project={project} media={item} index={index} />)}
               </div>
             )}
-            {afterMedia && <ReactMarkdown remarkPlugins={[remarkGfm]}>{afterMedia}</ReactMarkdown>}
+            {afterMedia && <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>{afterMedia}</ReactMarkdown>}
           </>
         )}
       </div>

@@ -4,6 +4,7 @@ import { ExternalLink, Menu, Moon, Search, Sun } from "lucide-react";
 import { profile } from "../../data/profile";
 import { projects } from "../../data/projects";
 import { GitHubMark } from "../icons/GitHubMark";
+import { localePath, stripLocale, translated, useLocale } from "../../i18n/locale";
 
 export function Header({
   theme,
@@ -18,7 +19,8 @@ export function Header({
   const searchRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
   const location = useLocation();
-  const repositorySlug = location.pathname.match(/^\/repositories\/([^/]+)\/?$/)?.[1];
+  const locale = useLocale();
+  const repositorySlug = stripLocale(location.pathname).match(/^\/repositories\/([^/]+)\/?$/)?.[1];
   const repository = projects.find((project) => project.slug === repositorySlug);
   useEffect(() => {
     const focusSearch = (event: KeyboardEvent) => {
@@ -35,9 +37,14 @@ export function Header({
   const submitSearch = (event: React.FormEvent) => {
     event.preventDefault();
     navigate(
-      `/repositories${query.trim() ? `?q=${encodeURIComponent(query.trim())}` : ""}`,
+      `${localePath("/repositories", locale)}${query.trim() ? `?q=${encodeURIComponent(query.trim())}` : ""}`,
     );
     setSearchOpen(false);
+  };
+  const switchLanguage = () => {
+    const next = locale === "en" ? "th" : "en";
+    localStorage.setItem("portfolio-language", next);
+    navigate(`${localePath(location.pathname, next)}${location.search}${location.hash}`);
   };
   return (
     <header className="site-header">
@@ -50,11 +57,11 @@ export function Header({
         >
           <Menu size={16} strokeWidth={1.5} />
         </button>
-        <Link to="/" className="brand-mark" aria-label="Home">
+        <Link to={localePath("/", locale)} className="brand-mark" aria-label={translated("Home", "หน้าแรก", locale)}>
           <GitHubMark />
         </Link>
         <div className={`header-repository-path ${repository ? "has-repository" : ""}`}>
-          <Link to="/" className="brand-name">{profile.handle}</Link>
+          <Link to={localePath("/", locale)} className="brand-name">{profile.handle}</Link>
           {repository && (
             <>
               <span aria-hidden="true">/</span>
@@ -65,7 +72,7 @@ export function Header({
         <div className="header-spacer" />
         <button
           className="header-search-button"
-          aria-label="Open search"
+          aria-label={translated("Open search", "เปิดช่องค้นหา", locale)}
           aria-expanded={searchOpen}
           onClick={() => setSearchOpen(!searchOpen)}
         >
@@ -79,18 +86,27 @@ export function Header({
           <Search size={15} strokeWidth={1.5} />
           <input
             ref={searchRef}
-            aria-label="Search projects"
+            aria-label={translated("Search projects", "ค้นหาโปรเจกต์", locale)}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
-          <span className="search-hint" aria-hidden="true">Type <kbd>/</kbd> to search</span>
+          <span className="search-hint" aria-hidden="true">{translated("Type", "กด", locale)} <kbd>/</kbd> {translated("to search", "เพื่อค้นหา", locale)}</span>
         </form>
+        <button
+          className="language-toggle"
+          type="button"
+          onClick={switchLanguage}
+          aria-label={translated("Switch to Thai", "เปลี่ยนเป็นภาษาอังกฤษ", locale)}
+          title={translated("Switch to Thai", "เปลี่ยนเป็นภาษาอังกฤษ", locale)}
+        >
+          {locale === "en" ? "TH" : "EN"}
+        </button>
         <button
           className="theme-toggle"
           type="button"
           onClick={toggleTheme}
-          aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
-          title={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
+          aria-label={translated(`Switch to ${theme === "dark" ? "light" : "dark"} theme`, `เปลี่ยนเป็นธีม${theme === "dark" ? "สว่าง" : "มืด"}`, locale)}
+          title={translated(`Switch to ${theme === "dark" ? "light" : "dark"} theme`, `เปลี่ยนเป็นธีม${theme === "dark" ? "สว่าง" : "มืด"}`, locale)}
         >
           {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
         </button>
@@ -106,21 +122,21 @@ export function Header({
       </div>
       {menuOpen && (
         <div className="mobile-menu-panel">
-          <Link onClick={() => setMenuOpen(false)} to="/">
-            Overview
+          <Link onClick={() => setMenuOpen(false)} to={localePath("/", locale)}>
+            {translated("Overview", "ภาพรวม", locale)}
           </Link>
-          <Link onClick={() => setMenuOpen(false)} to="/repositories">
-            Repositories
+          <Link onClick={() => setMenuOpen(false)} to={localePath("/repositories", locale)}>
+            {translated("Repositories", "โปรเจกต์", locale)}
           </Link>
-          <Link onClick={() => setMenuOpen(false)} to="/journey">
-            Journey
+          <Link onClick={() => setMenuOpen(false)} to={localePath("/journey", locale)}>
+            {translated("Journey", "เส้นทาง", locale)}
           </Link>
           <a
             href={profile.githubUrl}
             target="_blank"
             rel="noreferrer"
           >
-            GitHub profile <ExternalLink size={14} />
+            {translated("GitHub profile", "โปรไฟล์ GitHub", locale)} <ExternalLink size={14} />
           </a>
         </div>
       )}

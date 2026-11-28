@@ -9,7 +9,7 @@ export default defineConfig(({ isPreview }) => ({
       configurePreviewServer(server) {
         server.middlewares.use((req, res, next) => {
           const url = new URL(req.url ?? '/', 'http://localhost')
-          if (/^\/(?:journey|repositories(?:\/[^/]+)?)$/.test(url.pathname)) {
+          if (/^\/(?:th(?:\/(?:journey|repositories(?:\/[^/]+)?))?|journey|repositories(?:\/[^/]+)?)$/.test(url.pathname)) {
             res.statusCode = 308
             res.setHeader('Location', `${url.pathname}/${url.search}`)
             res.end()
