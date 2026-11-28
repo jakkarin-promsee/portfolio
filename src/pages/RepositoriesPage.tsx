@@ -47,6 +47,7 @@ export function RepositoriesPage() {
   const [category, setCategory] = useState("All");
   const [sort, setSort] = useState("Name");
   const [view, setView] = useState("Category");
+  const activeQuery = query.trim();
   useEffect(() => {
     setQuery(new URLSearchParams(location.search).get("q") ?? "");
   }, [location.search]);
@@ -147,7 +148,7 @@ export function RepositoriesPage() {
                   (project) => project.category === group,
                 );
                 return matches.length ? (
-                  <details className="repo-group" key={group}>
+                  <details className="repo-group" key={`${group}:${activeQuery}`} open={Boolean(activeQuery)}>
                     <summary className="repo-group-heading">
                       <span className="repo-group-copy">
                         <h2>{categoryLabel(group, locale)}</h2>
